@@ -32,8 +32,7 @@ def log(msg):
     try:
         if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > 500000:
             os.replace(LOG_FILE, LOG_FILE + ".old")
-        open(LOG_FILE, "a", encoding="utf-8").write(line + "
-")
+        open(LOG_FILE, "a", encoding="utf-8").write(line + "\n")
     except Exception:
         pass
     try:
