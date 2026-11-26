@@ -24,12 +24,23 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
       "Accept-Language": "ar,en;q=0.8"}
 
 
+LOG_FILE = os.path.join(HERE, "watcher.log")
+
+
 def log(msg):
-    line = time.strftime("%H:%M:%S ") + msg
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg
     try:
-        print(line, flush=True)
-    except UnicodeEncodeError:
-        print(line.encode("ascii", "replace").decode(), flush=True)
+        if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > 500000:
+            os.replace(LOG_FILE, LOG_FILE + ".old")
+        open(LOG_FILE, "a", encoding="utf-8").write(line + "
+")
+    except Exception:
+        pass
+    try:
+        if sys.stdout:
+            print(line, flush=True)
+    except Exception:
+        pass
 
 
 def fetch(url):
@@ -240,6 +251,15 @@ def main():
         log("sent" if telegram("Job Watcher يعمل ✅\nهتوصلك هنا المشاريع الجديدة المناسبة.") else "not sent")
         return
 
+    if "--once" not in sys.argv:
+        import socket
+        global _LOCK
+        _LOCK = socket.socket()
+        try:
+            _LOCK.bind(("127.0.0.1", 47653))
+        except OSError:
+            log("another Job Watcher is already running; this one exits")
+            return
     seen, last_check = load_state()
     first_run = seen is None
     seen = seen or set()

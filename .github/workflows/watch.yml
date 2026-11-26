@@ -1,8 +1,7 @@
 name: Job Watcher
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"      # every 5 minutes (GitHub may start it a few minutes late)
+  # schedule removed: the three sites block GitHub's servers, so scheduled runs read nothing
   workflow_dispatch:           # lets you press "Run workflow" by hand
 
 concurrency:
